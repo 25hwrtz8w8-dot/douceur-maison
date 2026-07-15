@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Douceurs Maison — Commande</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EFDFB8;
+    --paper-light: #F6EDD3;
+    --wine: #6B2737;
+    --wine-dark: #4A1B27;
+    --olive: #6E7B4F;
+    --gold: #C9962C;
+    --ink: #2B1B12;
+    --ink-soft: #5B4A3A;
+    --line: rgba(43,27,18,0.18);
+    --white: #FFFCF5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.25) 0, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(0,0,0,0.05) 0, transparent 45%);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    letter-spacing:-0.01em;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 80px;}
+
+  header.hero{
+    background:var(--wine);
+    color:var(--paper-light);
+    padding:52px 20px 64px;
+    position:relative;
+    overflow:hidden;
+    text-align:center;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-1px; height:24px;
+    background:
+      linear-gradient(135deg, var(--paper) 25%, transparent 25%) 0 0,
+      linear-gradient(225deg, var(--paper) 25%, transparent 25%) 0 0;
+    background-size:24px 24px;
+  }
+  .eyebrow{
+    font-size:12.5px; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--gold); font-weight:600; margin-bottom:14px;
+  }
+  header.hero h1{
+    font-size:clamp(32px,6vw,46px);
+    font-weight:700; margin:0 0 12px;
+  }
+  header.hero p{
+    max-width:480px;margin:0 auto; color:#EBD9C9; font-size:15.5px;
+  }
+  .stamp{
+    display:inline-flex;
+    margin-top:22px;
+    border:2px solid var(--gold);
+    color:var(--gold);
+    border-radius:50%;
+    width:96px;height:96px;
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    align-items:center;justify-content:center;
+    transform:rotate(-8deg);
+    font-size:12px;
+    line-height:1.25;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    text-align:center;
+  }
+
+  .section-label{
+    display:flex;align-items:center;gap:12px;
+    margin:48px 0 20px;
+  }
+  .section-label .num{
+    font-family:'Fraunces',serif;font-weight:700;font-size:14px;
+    background:var(--wine);color:var(--paper-light);
+    width:28px;height:28px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .section-label h2{font-size:21px;margin:0;color:var(--wine-dark);}
+  .section-label .rule{flex:1;height:1px;background:var(--line);}
+
+  .products{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:520px){.products{grid-template-columns:1fr;}}
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    box-shadow:0 2px 0 rgba(43,27,18,0.06);
+  }
+  .card .photo{
+    aspect-ratio:4/3;
+    position:relative;
+    background:linear-gradient(135deg,#e8d9bd,#d9c39a);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card .photo svg{width:56%;opacity:0.85;}
+  .photo .badge{
+    position:absolute;top:8px;right:8px;
+    background:var(--ink);color:var(--paper-light);
+    font-size:9.5px;text-transform:uppercase;letter-spacing:0.06em;
+    padding:4px 7px;border-radius:2px;
+    font-weight:600;
+  }
+  .card .body{padding:14px 16px 16px;}
+  .card h3{margin:0 0 4px;font-size:18px;color:var(--wine-dark);}
+  .card .price{
+    font-family:'Fraunces',serif;font-weight:600;color:var(--gold);
+    font-size:15px;margin-bottom:10px;
+  }
+  .card .price small{color:var(--ink-soft);font-weight:400;font-size:12.5px;font-family:'Inter',sans-serif;}
+  .qty-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .qty-ctrl{display:flex;align-items:center;border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+  .qty-ctrl button{
+    width:34px;height:34px;border:none;background:var(--paper-light);
+    color:var(--wine);font-size:18px;cursor:pointer;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .qty-ctrl button:hover{background:var(--gold);color:white;}
+  .qty-ctrl button:active{background:var(--wine);color:white;}
+  .qty-ctrl span{width:32px;text-align:center;font-weight:600;font-size:14px;}
+  .qty-note{font-size:11.5px;color:var(--ink-soft);}
+
+  .field{margin-bottom:16px;}
+  label{display:block;font-size:13px;font-weight:600;color:var(--wine-dark);margin-bottom:6px;}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:5px;}
+  input[type=text],input[type=tel],input[type=date],input[type=time],select,textarea{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:4px;
+    background:var(--white);font-family:'Inter',sans-serif;font-size:14.5px;color:var(--ink);
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  .toggle-group{display:flex;gap:10px;flex-wrap:wrap;}
+  .toggle{
+    flex:1;min-width:140px;
+    border:1px solid var(--line);border-radius:4px;padding:12px 14px;
+    cursor:pointer;background:var(--white);
+    transition:border-color .15s;
+  }
+  .toggle input{margin-right:8px;}
+  .toggle.active{border-color:var(--wine);background:#FBF3E4;box-shadow:inset 0 0 0 1px var(--wine);}
+  .toggle .t-title{font-weight:600;font-size:14px;}
+  .toggle .t-sub{font-size:12px;color:var(--ink-soft);}
+
+  #deliveryFields, #pickupFields{
+    border-left:3px solid var(--gold); padding-left:16px; margin-top:14px;
+  }
+  .error-box{
+    background:#F6E3E0;border:1px solid #C0503E;color:#7A2A1D;
+    padding:12px 14px;border-radius:4px;font-size:13.5px;margin-top:10px;display:none;
+  }
+  .error-box.show{display:block;}
+
+  .ticket{
+    background:var(--white);
+    border:1px solid var(--line);
+    position:relative;
+    padding:26px 24px 28px;
+    font-family:'Inter',sans-serif;
+    margin-top:8px;
+    box-shadow:0 3px 10px rgba(43,27,18,0.06);
+  }
+  .ticket::before, .ticket::after{
+    content:"";position:absolute;left:0;right:0;height:10px;
+    background-image:radial-gradient(circle, var(--paper) 5px, transparent 5.5px);
+    background-size:16px 16px; background-position:-4px center;
+  }
+  .ticket::before{top:-5px;}
+  .ticket::after{bottom:-5px;transform:rotate(180deg);}
+  .ticket h3{margin:0 0 4px;font-size:17px;color:var(--wine-dark);text-align:center;letter-spacing:0.04em;text-transform:uppercase;}
+  .ticket-sub{text-align:center;font-size:11px;color:var(--ink-soft);margin-bottom:18px;letter-spacing:0.03em;}
+  .ticket-group{margin-bottom:14px;}
+  .ticket-group-title{font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);font-weight:700;margin-bottom:6px;}
+  .ticket-line{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line);gap:12px;}
+  .ticket-line span:first-child{color:var(--ink-soft);}
+  .ticket-line span:last-child{font-weight:600;color:var(--ink);white-space:nowrap;}
+  .ticket-line.subtotal{border-bottom:none;border-top:1px solid var(--line);margin-top:2px;padding-top:12px;font-weight:600;}
+  .ticket-line.subtotal span:first-child{color:var(--ink);}
+  .ticket-line.total{border-bottom:none;border-top:2px solid var(--ink);margin-top:8px;padding-top:14px;font-weight:700;font-size:19px;font-family:'Fraunces',serif;}
+  .ticket-line.total span:first-child{color:var(--wine-dark);font-family:'Fraunces',serif;}
+  .ticket-line.total span:last-child{color:var(--wine-dark);}
+  .ticket-meta{
+    background:var(--paper-light);
+    border-radius:4px;
+    padding:12px 14px;
+    font-size:13px;
+    color:var(--ink);
+    margin-top:16px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    line-height:1.45;
+  }
+  .ticket-meta .icon{font-size:16px;flex:none;}
+  .send-hint{
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:14px 0 2px;
+    padding:10px 14px;
+    background:#FBF3E4;
+    border:1px dashed var(--gold);
+    border-radius:6px;
+    line-height:1.5;
+  }
+  .send-hint strong{color:var(--wine-dark);}
+  .empty-note{font-size:13px;color:var(--ink-soft);text-align:center;padding:8px 0;}
+
+  .submit-btn{
+    display:block;width:100%;margin-top:18px;
+    background:var(--wine);color:var(--paper-light);
+    border:none;padding:15px;border-radius:4px;
+    font-family:'Fraunces',serif;font-weight:600;font-size:16px;
+    cursor:pointer;letter-spacing:0.02em;
+  }
+  .submit-btn:hover{background:var(--wine-dark);}
+  .submit-btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .copy-btn{
+    display:block;width:100%;margin-top:10px;background:transparent;
+    border:1px solid var(--wine);color:var(--wine);padding:12px;border-radius:4px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;cursor:pointer;
+  }
+  .contact-line{text-align:center;font-size:13px;color:var(--wine-dark);margin-top:16px;font-weight:600;}
+  .contact-line a{color:var(--wine);text-decoration:none;}
+  .contact-line a:hover{text-decoration:underline;}
+  .contact-line .sep{color:var(--line);margin:0 8px;}
+  .footnote{text-align:center;font-size:12px;color:var(--ink-soft);margin-top:12px;}
+  .tip-note{text-align:center;font-size:10.5px;color:rgba(91,74,58,0.55);margin-top:10px;font-style:italic;}
+  .status-msg{font-size:13px;text-align:center;margin-top:10px;color:var(--olive);font-weight:600;display:none;}
+  .status-msg.show{display:block;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Fait maison · Fabriqué en Savoie</div>
+  <h1>Douceurs Maison</h1>
+  <p>Tiramisu et beignets faits maison, livrés près de chez toi. Chaque commande m'aide à financer mes études — merci de ton soutien !</p>
+  <div class="stamp">Domessin<br>73330</div>
+</header>
+
+<div class="wrap">
+
+  <!-- 1. PRODUITS -->
+  <div class="section-label"><div class="num">1</div><h2>Choisir mes douceurs</h2><div class="rule"></div></div>
+
+  <div class="products">
+    <div class="card">
+      <div class="photo">
+        <span class="badge">Photo à venir</span>
+        <svg viewBox="0 0 100 100" fill="none"><rect x="20" y="30" width="60" height="45" rx="2" fill="#EFE3CD" stroke="#8a6a3f" stroke-width="1.5"/><rect x="20" y="30" width="60" height="10" fill="#caa96a"/><path d="M25 40 h50 M25 48 h50 M25 56 h50 M25 64 h50" stroke="#c9a86a" stroke-width="1.2"/><circle cx="70" cy="24" r="6" fill="#7a4a2a" opacity="0.4"/></svg>
+      </div>
+      <div class="body">
+        <h3>Tiramisu</h3>
+        <div class="price">4,50 € <small>le duo (2 parts)</small></div>
+        <div class="qty-row">
+          <span class="qty-note" id="tiramisuNote">0 duo</span>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-type="tiramisu" data-delta="-1" aria-label="Retirer un duo de tiramisu">−</button>
+            <span id="tiramisuQty">0</span>
+            <button type="button" class="qty-btn" data-type="tiramisu" data-delta="1" aria-label="Ajouter un duo de tiramisu">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="photo">
+        <span class="badge">Photo à venir</span>
+        <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="26" fill="#E8B84F" stroke="#a3701b" stroke-width="1.5"/><circle cx="50" cy="50" r="9" fill="#EFDFB8" stroke="#a3701b" stroke-width="1.2"/><circle cx="30" cy="30" r="1.6" fill="#fff"/><circle cx="70" cy="34" r="1.6" fill="#fff"/><circle cx="66" cy="70" r="1.6" fill="#fff"/></svg>
+      </div>
+      <div class="body">
+        <h3>Beignets</h3>
+        <div class="price">1,00 € <small>l'unité</small> · 8,50 € <small>les 10</small></div>
+        <div class="qty-row">
+          <span class="qty-note" id="beignetNote">0 beignet</span>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-type="beignet" data-delta="-1" aria-label="Retirer un beignet">−</button>
+            <span id="beignetQty">0</span>
+            <button type="button" class="qty-btn" data-type="beignet" data-delta="1" aria-label="Ajouter un beignet">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MODE -->
+  <div class="section-label"><div class="num">2</div><h2>Retrait ou livraison ?</h2><div class="rule"></div></div>
+
+  <div class="toggle-group">
+    <label class="toggle active" id="toggleRetrait">
+      <input type="radio" name="mode" value="retrait" checked>
+      <span class="t-title">Je viens chercher</span><br>
+      <span class="t-sub">Chez moi, à Domessin</span>
+    </label>
+    <label class="toggle" id="toggleLivraison">
+      <input type="radio" name="mode" value="livraison">
+      <span class="t-title">Livraison</span><br>
+      <span class="t-sub">0,40 €/km · gratuite dès 30 €</span>
+    </label>
+  </div>
+
+  <div id="pickupFields">
+    <div class="field">
+      <label>Date de retrait</label>
+      <input type="date" id="pickupDate">
+      <div class="hint">Commande à passer au moins 1 jour à l'avance.</div>
+    </div>
+    <div class="field">
+      <label>Heure souhaitée</label>
+      <input type="time" id="pickupTime">
+      <div class="hint">Merci de prévenir à quelle heure — marge de 30 min (-15 / +15).</div>
+    </div>
+  </div>
+
+  <div id="deliveryFields" style="display:none;">
+    <div class="field">
+      <label>Adresse de livraison</label>
+      <input type="text" id="address" placeholder="N°, rue, code postal, ville">
+      <div class="hint">Livraison possible dans un rayon de 30 km autour de Domessin (73330), sauf commande exceptionnelle de plus de 200 €.</div>
+    </div>
+    <div class="field">
+      <label>Date de livraison</label>
+      <input type="date" id="deliveryDate">
+      <div class="hint">Commande à passer au moins 1 jour à l'avance.</div>
+    </div>
+    <div class="field">
+      <label>Créneau</label>
+      <div class="toggle-group">
+        <label class="toggle" id="toggleMatin">
+          <input type="radio" name="creneau" value="matin">
+          <span class="t-title">Matin</span><br><span class="t-sub">8h – 12h</span>
+        </label>
+        <label class="toggle" id="toggleApresmidi">
+          <input type="radio" name="creneau" value="apresmidi">
+          <span class="t-title">Après-midi</span><br><span class="t-sub">13h – 19h</span>
+        </label>
+      </div>
+    </div>
+    <div class="field">
+      <label>Créneau plus précis (facultatif)</label>
+      <input type="text" id="creneauPrecis" placeholder="Ex : disponible seulement entre 10h et 11h">
+    </div>
+    <div class="field" id="distanceResult" style="display:none;">
+      <div class="hint" id="distanceText"></div>
+    </div>
+    <div class="error-box" id="deliveryError"></div>
+  </div>
+
+  <!-- 3. COORDONNEES -->
+  <div class="section-label"><div class="num">3</div><h2>Tes coordonnées</h2><div class="rule"></div></div>
+
+  <div class="field">
+    <label>Prénom / Nom</label>
+    <input type="text" id="clientName" placeholder="Ton nom">
+  </div>
+  <div class="field">
+    <label>Téléphone</label>
+    <input type="tel" id="clientPhone" placeholder="06 XX XX XX XX">
+  </div>
+  <div class="field">
+    <label>Mode de paiement</label>
+    <select id="payment">
+      <option value="especes">Espèces à la remise</option>
+      <option value="virement">Virement à la remise</option>
+    </select>
+  </div>
+
+  <!-- 4. RECAP -->
+  <div class="section-label"><div class="num">4</div><h2>Récapitulatif</h2><div class="rule"></div></div>
+
+  <div class="ticket">
+    <h3>Ticket de commande</h3>
+    <div class="ticket-sub">Douceurs Maison — Domessin</div>
+    <div id="ticketLines"><div class="empty-note">Ta commande est vide pour l'instant.</div></div>
+    <div id="ticketMeta" class="ticket-meta"></div>
+  </div>
+
+  <div class="send-hint">👉 <strong>Clique sur « Envoyer »</strong> pour finaliser ta commande : ton appli mail (ou SMS) va s'ouvrir avec le message déjà prêt. Il te suffira d'appuyer une dernière fois sur <strong>Envoyer</strong> là-bas pour valider !</div>
+
+  <a class="submit-btn" id="submitBtn" href="#" style="text-align:center;text-decoration:none;pointer-events:none;opacity:0.45;">Envoyer ma commande par e-mail</a>
+  <a class="copy-btn" id="smsBtn" href="#" style="text-align:center;text-decoration:none;display:block;pointer-events:none;opacity:0.45;">Envoyer par SMS à la place</a>
+  <div class="hint" id="submitHint" style="text-align:center;margin-top:8px;"></div>
+  <button class="copy-btn" id="copyBtn">Copier le récapitulatif</button>
+  <div class="status-msg" id="statusMsg"></div>
+
+  <div class="contact-line">
+    📞 <a href="tel:+33787940345">07 87 94 03 45</a>
+    <span class="sep">•</span>
+    ✉️ <a href="mailto:loiscazaux@gmail.com">loiscazaux@gmail.com</a>
+  </div>
+  <div class="footnote">Fait avec ❤️ à Domessin (73) — merci de soutenir mes études !</div>
+  <div class="tip-note">(psst... on ne dit jamais non à un petit pourboire 😇)</div>
+</div>
+
+<script>
+(function(){
+  // ---------- CONFIG ----------
+  // TODO : remplace ce numéro par ton vrai numéro de téléphone (format international, sans espaces)
+  var CONTACT_PHONE = "+33787940345";
+  var CONTACT_EMAIL = "loiscazaux@gmail.com";
+  var HOME_LAT = 45.5509;
+  var HOME_LON = 5.6812;
+  var PRICE_TIRAMISU_DUO = 4.5;
+  var PRICE_BEIGNET_UNIT = 1;
+  var PRICE_BEIGNET_10 = 8.5;
+  var DELIVERY_RATE_PER_KM = 0.4;
+  var FREE_DELIVERY_THRESHOLD = 30;
+  var MAX_DELIVERY_KM = 30;
+  var EXCEPTIONAL_ORDER_MIN = 200;
+
+  var state = {
+    tiramisu: 0,
+    beignet: 0,
+    mode: 'retrait',
+    creneau: null,
+    deliveryFeeInfo: null
+  };
+
+  function $(id){ return document.getElementById(id); }
+
+  // Date minimale de commande : J+1, sauf après 18h où il faut désormais J+2
+  // (on ne peut plus commander pour le lendemain à partir de 18h)
+  function minOrderDateISO(){
+    var d = new Date();
+    var daysToAdd = d.getHours() >= 18 ? 2 : 1;
+    d.setDate(d.getDate() + daysToAdd);
+    return d.toISOString().split('T')[0];
+  }
+  var minDate = minOrderDateISO();
+  $('pickupDate').min = minDate;
+  $('deliveryDate').min = minDate;
+
+  if(new Date().getHours() >= 18){
+    var cutoffNote = document.createElement('div');
+    cutoffNote.className = 'hint';
+    cutoffNote.style.color = '#6B2737';
+    cutoffNote.style.fontWeight = '600';
+    cutoffNote.textContent = "Il est passé 18h : la commande la plus proche possible est pour le " + minDate + ".";
+    $('pickupFields').insertBefore(cutoffNote.cloneNode(true), $('pickupFields').firstChild);
+    $('deliveryFields').insertBefore(cutoffNote, $('deliveryFields').firstChild);
+  }
+
+  // ---------- QUANTITÉ : boutons +/- reliés directement au récapitulatif ----------
+  document.querySelectorAll('.qty-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var type = btn.getAttribute('data-type');
+      var delta = parseInt(btn.getAttribute('data-delta'), 10);
+      state[type] = Math.max(0, state[type] + delta);
+      $(type + 'Qty').textContent = state[type];
+      if(type === 'tiramisu'){
+        $('tiramisuNote').textContent = state.tiramisu + (state.tiramisu > 1 ? ' duos' : ' duo');
+      } else {
+        $('beignetNote').textContent = state.beignet + (state.beignet > 1 ? ' beignets' : ' beignet');
+      }
+      refreshTicket(); // <-- met à jour l'étape 4 (récapitulatif) à chaque clic
+    });
+  });
+
+  // ---------- MODE retrait / livraison ----------
+  document.querySelectorAll('input[name="mode"]').forEach(function(radio){
+    radio.addEventListener('change', function(){
+      state.mode = radio.value;
+      $('toggleRetrait').classList.toggle('active', state.mode === 'retrait');
+      $('toggleLivraison').classList.toggle('active', state.mode === 'livraison');
+      $('pickupFields').style.display = state.mode === 'retrait' ? 'block' : 'none';
+      $('deliveryFields').style.display = state.mode === 'livraison' ? 'block' : 'none';
+      refreshTicket();
+    });
+  });
+
+  // ---------- CRÉNEAU matin / après-midi ----------
+  document.querySelectorAll('input[name="creneau"]').forEach(function(radio){
+    radio.addEventListener('change', function(){
+      state.creneau = radio.value;
+      $('toggleMatin').classList.toggle('active', state.creneau === 'matin');
+      $('toggleApresmidi').classList.toggle('active', state.creneau === 'apresmidi');
+      refreshTicket();
+    });
+  });
+
+  function beignetPrice(qty){
+    var packs = Math.floor(qty/10);
+    var rest = qty % 10;
+    return packs*PRICE_BEIGNET_10 + rest*PRICE_BEIGNET_UNIT;
+  }
+
+  function subtotal(){
+    return state.tiramisu*PRICE_TIRAMISU_DUO + beignetPrice(state.beignet);
+  }
+
+  // Recalcule systématiquement les frais de livraison à partir du sous-total ACTUEL
+  // (appelé à chaque changement de panier, pas seulement à la saisie de l'adresse)
+  function computeDelivery(km, sub){
+    if(km > MAX_DELIVERY_KM && sub < EXCEPTIONAL_ORDER_MIN){
+      return {
+        blocked: true,
+        fee: 0,
+        reason: "Livraison à " + km.toFixed(1) + " km : au-delà de " + MAX_DELIVERY_KM + " km, seules les commandes exceptionnelles de plus de " + EXCEPTIONAL_ORDER_MIN + " € sont acceptées."
+      };
+    }
+    var fee = sub >= FREE_DELIVERY_THRESHOLD ? 0 : Math.round(km * DELIVERY_RATE_PER_KM * 100)/100;
+    return {blocked: false, fee: fee, reason: ''};
+  }
+
+  function haversine(lat1, lon1, lat2, lon2){
+    var R = 6371;
+    var dLat = (lat2-lat1)*Math.PI/180;
+    var dLon = (lon2-lon1)*Math.PI/180;
+    var a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+
+  var geocodeTimer = null;
+  $('address').addEventListener('input', function(){
+    clearTimeout(geocodeTimer);
+    geocodeTimer = setTimeout(geocodeAddress, 700);
+  });
+
+  function geocodeAddress(){
+    var addr = $('address').value.trim();
+    var errBox = $('deliveryError');
+    var distBox = $('distanceResult');
+    errBox.classList.remove('show');
+    distBox.style.display = 'none';
+    state.deliveryFeeInfo = null;
+
+    if(addr.length < 6){ refreshTicket(); return; }
+
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(addr + ', France'))
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        if(!data.length){
+          errBox.textContent = "Adresse introuvable, essaie de la préciser (numéro, rue, ville).";
+          errBox.classList.add('show');
+          refreshTicket();
+          return;
+        }
+        var lat = parseFloat(data[0].lat);
+        var lon = parseFloat(data[0].lon);
+        var km = haversine(HOME_LAT, HOME_LON, lat, lon);
+
+        // On ne fige QUE la distance ici. Le prix/blocage sera recalculé
+        // à chaque appel de refreshTicket() avec le sous-total du moment.
+        state.deliveryFeeInfo = {distanceKm: km};
+        refreshTicket();
+      })
+      .catch(function(){
+        errBox.textContent = "Impossible de calculer la distance pour l'instant, réessaie dans un instant.";
+        errBox.classList.add('show');
+        refreshTicket();
+      });
+  }
+
+  function setLinksEnabled(enabled){
+    [$('submitBtn'), $('smsBtn')].forEach(function(el){
+      el.style.pointerEvents = enabled ? 'auto' : 'none';
+      el.style.opacity = enabled ? '1' : '0.45';
+      if(!enabled) el.href = '#';
+    });
+  }
+
+  function refreshTicket(){
+    var lines = $('ticketLines');
+    var meta = $('ticketMeta');
+    var sub = subtotal();
+    var btn = $('submitBtn');
+
+    if(state.tiramisu===0 && state.beignet===0){
+      lines.innerHTML = '<div class="empty-note">Ta commande est vide pour le moment.</div>';
+      meta.innerHTML = '';
+      setLinksEnabled(false);
+      $('submitHint').textContent = '';
+      return;
+    }
+
+    var html = '<div class="ticket-group-title">Produits</div>';
+    if(state.tiramisu>0){
+      html += '<div class="ticket-line"><span>Tiramisu — ' + state.tiramisu + ' duo(s) × 4,50 €</span><span>' + (state.tiramisu*PRICE_TIRAMISU_DUO).toFixed(2) + ' €</span></div>';
+    }
+    if(state.beignet>0){
+      html += '<div class="ticket-line"><span>Beignets — ' + state.beignet + ' pièce(s)</span><span>' + beignetPrice(state.beignet).toFixed(2) + ' €</span></div>';
+    }
+    html += '<div class="ticket-line subtotal"><span>Sous-total produits</span><span>' + sub.toFixed(2) + ' €</span></div>';
+
+    var deliveryFee = 0;
+    var deliveryBlocked = false;
+    var distBox = $('distanceResult');
+    var errBox = $('deliveryError');
+
+    if(state.mode === 'livraison'){
+      if(state.deliveryFeeInfo){
+        var d = computeDelivery(state.deliveryFeeInfo.distanceKm, sub);
+        deliveryBlocked = d.blocked;
+        deliveryFee = d.fee;
+
+        if(deliveryBlocked){
+          errBox.textContent = d.reason;
+          errBox.classList.add('show');
+          distBox.style.display = 'none';
+        } else {
+          errBox.classList.remove('show');
+          distBox.style.display = 'block';
+          $('distanceText').textContent = "≈ " + state.deliveryFeeInfo.distanceKm.toFixed(1) + " km depuis Domessin — frais de livraison : " + (deliveryFee===0 ? 'gratuits (commande ≥ 30 €)' : deliveryFee.toFixed(2)+' €');
+          html += '<div class="ticket-group-title" style="margin-top:12px;">Livraison</div>';
+          html += '<div class="ticket-line"><span>' + state.deliveryFeeInfo.distanceKm.toFixed(1) + ' km depuis Domessin</span><span>' + (deliveryFee===0?'Offerte':deliveryFee.toFixed(2)+' €') + '</span></div>';
+        }
+      } else {
+        html += '<div class="ticket-group-title" style="margin-top:12px;">Livraison</div>';
+        html += '<div class="ticket-line"><span>Adresse à renseigner</span><span>—</span></div>';
+      }
+    }
+
+    var total = sub + (deliveryBlocked ? 0 : deliveryFee);
+    html += '<div class="ticket-line total"><span>Total à payer</span><span>' + total.toFixed(2) + ' €</span></div>';
+    lines.innerHTML = html;
+
+    var date = state.mode==='retrait' ? $('pickupDate').value : $('deliveryDate').value;
+    var metaText = '';
+    if(state.mode==='retrait'){
+      var t = $('pickupTime').value;
+      metaText = "<strong>Retrait</strong> chez moi à Domessin" + (date? ' le '+date : '') + (t? ', vers '+t+' (±15 min)':'') + '.';
+    } else {
+      metaText = "<strong>Livraison</strong>" + (date? ' le '+date:'') + (state.creneau ? (state.creneau==='matin' ? ', créneau matin (8h-12h)' : ', créneau après-midi (13h-19h)') : '') + '.';
+    }
+    meta.innerHTML = date ? '<span class="icon">' + (state.mode==='retrait'?'🏠':'🚲') + '</span><span>' + metaText + '</span>' : '';
+
+    var addressOk = state.mode==='retrait' || (state.deliveryFeeInfo && !deliveryBlocked);
+    var dateOk = !!date;
+    var nameOk = $('clientName').value.trim().length > 0;
+    var paymentOk = !!$('payment').value;
+    var allOk = nameOk && addressOk && paymentOk && dateOk;
+
+    var hint = $('submitHint');
+    if(allOk){
+      setLinksEnabled(true);
+      btn.href = buildMailtoLink();
+      $('smsBtn').href = buildSmsLink();
+      hint.textContent = '';
+    } else {
+      setLinksEnabled(false);
+      var missing = [];
+      if(!nameOk) missing.push('ton nom');
+      if(!dateOk) missing.push('la date');
+      if(!addressOk) missing.push(state.mode==='livraison' ? 'une adresse de livraison valide' : 'la date de retrait');
+      if(!paymentOk) missing.push('le mode de paiement');
+      hint.textContent = missing.length ? 'Il manque : ' + missing.join(', ') + '.' : '';
+    }
+  }
+
+  function buildMessage(){
+    var sub = subtotal();
+    var deliveryFee = 0;
+    if(state.mode==='livraison' && state.deliveryFeeInfo){
+      var d = computeDelivery(state.deliveryFeeInfo.distanceKm, sub);
+      if(!d.blocked) deliveryFee = d.fee;
+    }
+    var total = sub + deliveryFee;
+    var name = $('clientName').value || '(nom non renseigné)';
+    var phone = $('clientPhone').value || '(téléphone non renseigné)';
+    var payment = $('payment').value === 'especes' ? 'Espèces à la remise' : 'Virement à la remise';
+
+    var lines = [];
+
+    lines.push("Nouvelle commande - Douceurs Maison");
+    lines.push("");
+
+    lines.push("Client :");
+    lines.push("Nom : " + name);
+    lines.push("Tél : " + phone);
+    lines.push("");
+
+    lines.push("Commande :");
+    if(state.tiramisu>0) lines.push("Tiramisu : " + state.tiramisu + " duo(s)");
+    if(state.beignet>0) lines.push("Beignets : " + state.beignet);
+    lines.push("");
+
+    if(state.mode==='retrait'){
+      lines.push("Retrait :");
+      lines.push("Mode : Retrait à Domessin");
+      lines.push("Date : " + $('pickupDate').value);
+      lines.push("Heure souhaitée : " + $('pickupTime').value + " (marge -15/+15 min)");
+    } else {
+      lines.push("Livraison :");
+      lines.push("Mode : Livraison");
+      lines.push("Adresse : " + $('address').value);
+      lines.push("Date : " + $('deliveryDate').value);
+      lines.push("Créneau : " + (state.creneau === 'matin' ? '8h-12h' : state.creneau === 'apresmidi' ? '13h-19h' : '(non choisi)'));
+      var precis = $('creneauPrecis').value;
+      if(precis) lines.push("Précision créneau : " + precis);
+      lines.push("Distance estimée : " + (state.deliveryFeeInfo ? state.deliveryFeeInfo.distanceKm.toFixed(1)+' km' : '?'));
+      lines.push("Frais de livraison : " + (deliveryFee===0 ? 'Offerts' : deliveryFee.toFixed(2)+' €'));
+    }
+    lines.push("");
+
+    lines.push("Paiement :");
+    lines.push("Mode : " + payment);
+    lines.push("TOTAL : " + total.toFixed(2) + " €");
+
+    return lines.join('\n');
+  }
+
+  // iOS attend "&body=", Android/reste du monde attend "?body="
+  function buildSmsLink(){
+    var msg = buildMessage();
+    var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var sep = isIOS ? '&' : '?';
+    return 'sms:' + CONTACT_PHONE + sep + 'body=' + encodeURIComponent(msg);
+  }
+
+  // Fonctionne partout (PC et mobile) : ouvre la messagerie par défaut de l'appareil.
+  function buildMailtoLink(){
+    var msg = buildMessage();
+    var subject = "Nouvelle commande - Douceurs Maison";
+    return 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(msg);
+  }
+
+  // Les liens naviguent normalement (comportement natif, plus fiable que window.location.href).
+  // On copie aussi le message dans le presse-papiers par sécurité, au cas où la messagerie/l'appli SMS ne s'ouvrirait pas.
+  function attachSendHandler(el, statusText){
+    el.addEventListener('click', function(e){
+      if(el.style.pointerEvents === 'none'){ e.preventDefault(); return; }
+      var msg = buildMessage();
+      if(navigator.clipboard){ navigator.clipboard.writeText(msg).catch(function(){}); }
+      var s = $('statusMsg');
+      s.textContent = statusText;
+      s.classList.add('show');
+    });
+  }
+  attachSendHandler($('submitBtn'), "Message aussi copié : si ta messagerie ne s'ouvre pas, colle-le directement dans un e-mail.");
+  attachSendHandler($('smsBtn'), "Message aussi copié : si l'appli SMS ne s'ouvre pas, colle-le directement dans tes messages.");
+
+  $('copyBtn').addEventListener('click', function(){
+    var msg = buildMessage();
+    navigator.clipboard.writeText(msg).then(function(){
+      var s = $('statusMsg');
+      s.textContent = "Récapitulatif copié ! Tu peux le coller où tu veux.";
+      s.classList.add('show');
+      setTimeout(function(){ s.classList.remove('show'); }, 3000);
+    });
+  });
+
+  $('pickupDate').addEventListener('change', refreshTicket);
+  $('pickupTime').addEventListener('change', refreshTicket);
+  $('deliveryDate').addEventListener('change', refreshTicket);
+  $('creneauPrecis').addEventListener('input', refreshTicket);
+  $('clientName').addEventListener('input', refreshTicket);
+  $('payment').addEventListener('change', refreshTicket);
+
+  refreshTicket();
+})();
+</script>
+</body>
+</html>
