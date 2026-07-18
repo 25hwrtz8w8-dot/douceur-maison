@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Douceurs Maison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EFDFB8;
+    --paper-light: #F6EDD3;
+    --wine: #6B2737;
+    --wine-dark: #4A1B27;
+    --olive: #6E7B4F;
+    --gold: #C9962C;
+    --ink: #2B1B12;
+    --ink-soft: #5B4A3A;
+    --line: rgba(43,27,18,0.18);
+    --white: #FFFCF5;
+    --red: #C0503E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  h1,h2,.display{font-family:'Fraunces', serif;}
+  .wrap{max-width:900px;margin:0 auto;padding:32px 20px 80px;}
+
+  /* GATE (login) */
+  .gate{
+    max-width:380px;margin:15vh auto;
+    background:var(--white);border:1px solid var(--line);border-radius:8px;
+    padding:32px 28px;text-align:center;
+  }
+  .gate h1{font-size:22px;color:var(--wine-dark);margin:0 0 6px;}
+  .gate p{font-size:13.5px;color:var(--ink-soft);margin:0 0 20px;}
+  .gate input{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:4px;
+    font-family:'Inter',sans-serif;font-size:14.5px;margin-bottom:12px;
+  }
+  .gate button{
+    width:100%;background:var(--wine);color:var(--paper-light);border:none;
+    padding:13px;border-radius:4px;font-family:'Fraunces',serif;font-weight:600;
+    font-size:15px;cursor:pointer;
+  }
+  .gate button:hover{background:var(--wine-dark);}
+  .gate-error{color:var(--red);font-size:13px;margin-top:10px;display:none;}
+  .gate-error.show{display:block;}
+
+  /* HEADER */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:28px;flex-wrap:wrap;gap:12px;
+  }
+  .topbar h1{font-size:26px;color:var(--wine-dark);margin:0;}
+  .topbar-actions{display:flex;gap:10px;align-items:center;}
+  .btn{
+    background:var(--wine);color:var(--paper-light);border:none;
+    padding:10px 16px;border-radius:4px;font-family:'Inter',sans-serif;font-weight:600;
+    font-size:13.5px;cursor:pointer;
+  }
+  .btn:hover{background:var(--wine-dark);}
+  .btn.ghost{background:transparent;border:1px solid var(--wine);color:var(--wine);}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  /* FILTERS */
+  .filters{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+  .filter-chip{
+    padding:7px 14px;border-radius:20px;border:1px solid var(--line);
+    background:var(--white);font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-soft);
+  }
+  .filter-chip.active{background:var(--wine);color:var(--paper-light);border-color:var(--wine);}
+
+  .empty-state{
+    text-align:center;color:var(--ink-soft);font-size:14px;padding:60px 20px;
+    background:var(--white);border:1px dashed var(--line);border-radius:8px;
+  }
+
+  /* ORDER CARD */
+  .order-card{
+    background:var(--white);border:1px solid var(--line);border-radius:8px;
+    padding:20px 22px;margin-bottom:14px;
+    box-shadow:0 2px 6px rgba(43,27,18,0.05);
+  }
+  .order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;}
+  .order-name{font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:var(--wine-dark);}
+  .order-date{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .badge{
+    font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;
+    padding:5px 10px;border-radius:20px;white-space:nowrap;
+  }
+  .badge.attente{background:#FBF0D9;color:#9A6B12;}
+  .badge.validee{background:#E3EBD9;color:var(--olive);}
+  .badge.annulee{background:#F6E3E0;color:var(--red);}
+
+  .order-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;
+    font-size:13.5px;margin-bottom:14px;
+  }
+  @media(max-width:520px){.order-grid{grid-template-columns:1fr;}}
+  .order-field{display:flex;flex-direction:column;gap:2px;}
+  .order-field .label{font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--gold);font-weight:700;}
+  .order-field .value{color:var(--ink);}
+  .order-field .value a{color:var(--wine);text-decoration:none;}
+
+  .order-total{
+    font-family:'Fraunces',serif;font-weight:700;font-size:17px;color:var(--wine-dark);
+    border-top:1px dashed var(--line);padding-top:12px;margin-bottom:14px;
+    display:flex;justify-content:space-between;
+  }
+
+  .order-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .action-btn{
+    flex:1;min-width:120px;padding:10px;border-radius:4px;border:none;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;
+  }
+  .action-btn.validate{background:var(--olive);color:white;}
+  .action-btn.validate:hover{opacity:0.9;}
+  .action-btn.cancel{background:transparent;border:1px solid var(--red);color:var(--red);}
+  .action-btn.cancel:hover{background:#F6E3E0;}
+  .action-btn.reset{background:transparent;border:1px solid var(--line);color:var(--ink-soft);}
+  .action-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:var(--paper-light);padding:12px 20px;border-radius:6px;
+    font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <h1>🔒 Administration</h1>
+  <p>Douceurs Maison — accès réservé</p>
+  <input type="password" id="keyInput" placeholder="Clé secrète">
+  <button id="loginBtn">Entrer</button>
+  <div class="gate-error" id="gateError">Clé incorrecte ou erreur de connexion.</div>
+</div>
+
+<div class="wrap" id="dashboard" style="display:none;">
+  <div class="topbar">
+    <h1>Commandes</h1>
+    <div class="topbar-actions">
+      <button class="btn ghost" id="refreshBtn">🔄 Rafraîchir</button>
+      <button class="btn ghost" id="logoutBtn">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="filter-chip active" data-filter="En attente">En attente</div>
+    <div class="filter-chip" data-filter="Validée">Validées</div>
+    <div class="filter-chip" data-filter="Annulée">Annulées</div>
+    <div class="filter-chip" data-filter="all">Toutes</div>
+  </div>
+
+  <div id="ordersContainer"><div class="empty-state">Chargement des commandes...</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // TODO : colle ici l'URL de ton déploiement Google Apps Script (la même que sur le site public)
+  var GAS_URL = "https://script.google.com/macros/s/AKfycbwhOgly_Q22YYiISflaDL427GxE1cr6UXl3y0aVSHM6dlkF08uJwVq-ctTM59u-n_W_JQ/exec";
+
+  var currentFilter = "En attente";
+  var allOrders = [];
+  var adminKey = localStorage.getItem('dm_admin_key') || '';
+
+  function $(id){ return document.getElementById(id); }
+
+  function showToast(text){
+    var t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2500);
+  }
+
+  function badgeClass(status){
+    if(status === 'Validée') return 'validee';
+    if(status === 'Annulée') return 'annulee';
+    return 'attente';
+  }
+
+  function formatDate(raw){
+    try {
+      var d = new Date(raw);
+      return d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit', year:'numeric'}) +
+             ' à ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+    } catch(e){ return raw; }
+  }
+
+  function renderOrders(){
+    var container = $('ordersContainer');
+    var filtered = currentFilter === 'all'
+      ? allOrders
+      : allOrders.filter(function(o){ return o.Statut === currentFilter; });
+
+    // Plus récentes en premier
+    filtered.sort(function(a,b){ return new Date(b.Date) - new Date(a.Date); });
+
+    if(filtered.length === 0){
+      container.innerHTML = '<div class="empty-state">Aucune commande dans cette catégorie.</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(function(o){
+      var badge = badgeClass(o.Statut);
+      var addressLine = o.Mode === 'Livraison'
+        ? o.Adresse + (o.Distance ? ' (' + o.Distance + ')' : '')
+        : o.Adresse;
+
+      return '' +
+      '<div class="order-card" data-id="' + o.ID + '">' +
+        '<div class="order-top">' +
+          '<div>' +
+            '<div class="order-name">' + escapeHtml(o.Nom) + '</div>' +
+            '<div class="order-date">Reçue le ' + formatDate(o.Date) + '</div>' +
+          '</div>' +
+          '<span class="badge ' + badge + '">' + o.Statut + '</span>' +
+        '</div>' +
+        '<div class="order-grid">' +
+          '<div class="order-field"><span class="label">Produits</span><span class="value">' + escapeHtml(o.Produits) + '</span></div>' +
+          '<div class="order-field"><span class="label">Créneau</span><span class="value">' + escapeHtml(o.DateCreneau) + '</span></div>' +
+          '<div class="order-field"><span class="label">' + (o.Mode === 'Livraison' ? 'Adresse' : 'Retrait') + '</span><span class="value">' + escapeHtml(addressLine) + '</span></div>' +
+          '<div class="order-field"><span class="label">Contact</span><span class="value"><a href="tel:' + o.Téléphone + '">' + escapeHtml(o.Téléphone) + '</a> · <a href="mailto:' + o.Email + '">' + escapeHtml(o.Email) + '</a></span></div>' +
+          '<div class="order-field"><span class="label">Paiement</span><span class="value">' + escapeHtml(o.Paiement) + '</span></div>' +
+          (o.FraisLivraison ? '<div class="order-field"><span class="label">Frais livraison</span><span class="value">' + escapeHtml(o.FraisLivraison) + '</span></div>' : '') +
+        '</div>' +
+        '<div class="order-total"><span>Total</span><span>' + o.Total + ' €</span></div>' +
+        '<div class="order-actions">' +
+          (o.Statut !== 'Validée' ? '<button class="action-btn validate" data-action="Validée">✅ Valider (envoie l\'email)</button>' : '') +
+          (o.Statut !== 'Annulée' ? '<button class="action-btn cancel" data-action="Annulée">✕ Annuler</button>' : '') +
+          (o.Statut !== 'En attente' ? '<button class="action-btn reset" data-action="En attente">↺ Remettre en attente</button>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    container.querySelectorAll('.action-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var card = btn.closest('.order-card');
+        var id = card.getAttribute('data-id');
+        var newStatus = btn.getAttribute('data-action');
+        updateStatus(id, newStatus, card);
+      });
+    });
+  }
+
+  function escapeHtml(str){
+    if(str === undefined || str === null) return '';
+    return String(str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function loadOrders(){
+    $('ordersContainer').innerHTML = '<div class="empty-state">Chargement des commandes...</div>';
+    fetch(GAS_URL + '?key=' + encodeURIComponent(adminKey))
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        if(data.error){
+          $('gate').style.display = 'block';
+          $('dashboard').style.display = 'none';
+          $('gateError').textContent = 'Clé incorrecte.';
+          $('gateError').classList.add('show');
+          localStorage.removeItem('dm_admin_key');
+          return;
+        }
+        allOrders = data.orders || [];
+        renderOrders();
+      })
+      .catch(function(){
+        $('ordersContainer').innerHTML = '<div class="empty-state">Impossible de charger les commandes. Vérifie ta connexion ou réessaie.</div>';
+      });
+  }
+
+  function updateStatus(id, status, card){
+    var buttons = card.querySelectorAll('.action-btn');
+    buttons.forEach(function(b){ b.disabled = true; });
+
+    fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'updateStatus', id: id, status: status, key: adminKey })
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if(data.success){
+        showToast(status === 'Validée' ? '✅ Commande validée, email envoyé au client !' : 'Statut mis à jour.');
+        loadOrders();
+      } else {
+        showToast('Erreur : ' + (data.error || 'échec de la mise à jour'));
+        buttons.forEach(function(b){ b.disabled = false; });
+      }
+    })
+    .catch(function(){
+      showToast('Erreur réseau, réessaie.');
+      buttons.forEach(function(b){ b.disabled = false; });
+    });
+  }
+
+  // ---------- LOGIN ----------
+  function tryLogin(key){
+    adminKey = key;
+    fetch(GAS_URL + '?key=' + encodeURIComponent(adminKey))
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        if(data.error){
+          $('gateError').textContent = 'Clé incorrecte.';
+          $('gateError').classList.add('show');
+          return;
+        }
+        localStorage.setItem('dm_admin_key', adminKey);
+        $('gate').style.display = 'none';
+        $('dashboard').style.display = 'block';
+        allOrders = data.orders || [];
+        renderOrders();
+      })
+      .catch(function(){
+        $('gateError').textContent = 'Erreur de connexion. Vérifie l\'URL du script.';
+        $('gateError').classList.add('show');
+      });
+  }
+
+  $('loginBtn').addEventListener('click', function(){
+    $('gateError').classList.remove('show');
+    var key = $('keyInput').value.trim();
+    if(!key) return;
+    tryLogin(key);
+  });
+  $('keyInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') $('loginBtn').click();
+  });
+
+  $('refreshBtn').addEventListener('click', loadOrders);
+  $('logoutBtn').addEventListener('click', function(){
+    localStorage.removeItem('dm_admin_key');
+    adminKey = '';
+    $('gate').style.display = 'block';
+    $('dashboard').style.display = 'none';
+    $('keyInput').value = '';
+  });
+
+  document.querySelectorAll('.filter-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('.filter-chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      currentFilter = chip.getAttribute('data-filter');
+      renderOrders();
+    });
+  });
+
+  // Auto-login si une clé est déjà mémorisée sur cet appareil
+  if(adminKey){
+    $('keyInput').value = adminKey;
+    tryLogin(adminKey);
+  }
+})();
+</script>
+</body>
+</html>

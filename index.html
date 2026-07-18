@@ -393,6 +393,11 @@
     <input type="tel" id="clientPhone" placeholder="06 XX XX XX XX">
   </div>
   <div class="field">
+    <label>Email</label>
+    <input type="text" id="clientEmail" placeholder="ton@email.com">
+    <div class="hint">Nécessaire pour t'envoyer la confirmation quand ta commande est validée.</div>
+  </div>
+  <div class="field">
     <label>Mode de paiement</label>
     <select id="payment">
       <option value="especes">Espèces à la remise</option>
@@ -441,6 +446,8 @@
   var CONTACT_PHONE = "+33787940345";
   var CONTACT_EMAIL = "loiscazaux@gmail.com";
   var WEB3FORMS_KEY = "fbaba416-c8e3-42d9-af10-3204b18f52df";
+  // TODO : colle ici l'URL de ton déploiement Google Apps Script une fois fait
+  var GAS_URL = "https://script.google.com/macros/s/AKfycbwhOgly_Q22YYiISflaDL427GxE1cr6UXl3y0aVSHM6dlkF08uJwVq-ctTM59u-n_W_JQ/exec";
   var HOME_LAT = 45.5509;
   var HOME_LON = 5.6812;
   var PRICE_TIRAMISU_DUO = 4.5;
@@ -666,8 +673,9 @@
     var addressOk = state.mode==='retrait' || (state.deliveryFeeInfo && !deliveryBlocked);
     var dateOk = !!date;
     var nameOk = $('clientName').value.trim().length > 0;
+    var emailOk = /\S+@\S+\.\S+/.test($('clientEmail').value.trim());
     var paymentOk = !!$('payment').value;
-    var allOk = nameOk && addressOk && paymentOk && dateOk;
+    var allOk = nameOk && emailOk && addressOk && paymentOk && dateOk;
 
     var hint = $('submitHint');
     if(allOk){
@@ -677,6 +685,7 @@
       setLinksEnabled(false);
       var missing = [];
       if(!nameOk) missing.push('ton nom');
+      if(!emailOk) missing.push('un email valide');
       if(!dateOk) missing.push('la date');
       if(!addressOk) missing.push(state.mode==='livraison' ? 'une adresse de livraison valide' : 'la date de retrait');
       if(!paymentOk) missing.push('le mode de paiement');
@@ -736,8 +745,46 @@
     return lines.join('\n');
   }
 
-  // Envoi automatique de la commande via Web3Forms — arrive directement par email,
-  // le client n'a rien d'autre à ouvrir ni à faire.
+  // Construit les données structurées envoyées à Google Sheets (pour la page d'administration)
+  function buildOrderData(){
+    var sub = subtotal();
+    var deliveryFee = 0;
+    if(state.mode==='livraison' && state.deliveryFeeInfo){
+      var d = computeDelivery(state.deliveryFeeInfo.distanceKm, sub);
+      if(!d.blocked) deliveryFee = d.fee;
+    }
+    var total = sub + deliveryFee;
+
+    var items = [];
+    if(state.tiramisu>0) items.push(state.tiramisu + " duo(s) de tiramisu");
+    if(state.beignet>0) items.push(state.beignet + " beignet(s)");
+
+    var dateCreneau = '';
+    if(state.mode==='retrait'){
+      dateCreneau = "Retrait le " + $('pickupDate').value + " vers " + $('pickupTime').value + " (±15 min)";
+    } else {
+      dateCreneau = "Livraison le " + $('deliveryDate').value + ", créneau " + (state.creneau==='matin' ? '8h-12h' : state.creneau==='apresmidi' ? '13h-19h' : '(non choisi)');
+      var precis = $('creneauPrecis').value;
+      if(precis) dateCreneau += " — précision : " + precis;
+    }
+
+    return {
+      name: $('clientName').value,
+      phone: $('clientPhone').value,
+      email: $('clientEmail').value,
+      mode: state.mode === 'retrait' ? 'Retrait' : 'Livraison',
+      items: items.join(", "),
+      dateCreneau: dateCreneau,
+      address: state.mode==='livraison' ? $('address').value : 'Retrait à Domessin',
+      distance: (state.mode==='livraison' && state.deliveryFeeInfo) ? state.deliveryFeeInfo.distanceKm.toFixed(1)+' km' : '',
+      deliveryFee: deliveryFee.toFixed(2) + ' €',
+      payment: $('payment').value === 'especes' ? 'Espèces à la remise' : 'Virement à la remise',
+      total: total.toFixed(2)
+    };
+  }
+
+  // Envoi automatique de la commande : un email via Web3Forms (pour toi tout de suite)
+  // + un enregistrement dans Google Sheets (pour la page d'administration).
   $('submitBtn').addEventListener('click', function(){
     var mainBtn = this;
     var msg = buildMessage();
@@ -751,7 +798,7 @@
     mainBtn.disabled = true;
     mainBtn.textContent = "Envoi en cours...";
 
-    fetch('https://api.web3forms.com/submit', {
+    var web3Promise = fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({
@@ -762,12 +809,22 @@
         phone: phone,
         message: msg
       })
-    })
-    .then(function(res){ return res.json(); })
-    .then(function(data){
+    }).then(function(res){ return res.json(); }).catch(function(){ return { success: false }; });
+
+    var gasConfigured = GAS_URL && GAS_URL.indexOf('PASTE_TON_URL') === -1;
+    var gasPromise = gasConfigured
+      ? fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' }, // évite le pré-vol CORS avec Apps Script
+          body: JSON.stringify(buildOrderData())
+        }).then(function(res){ return res.json(); }).catch(function(){ return { success: false }; })
+      : Promise.resolve({ skipped: true });
+
+    Promise.all([web3Promise, gasPromise]).then(function(results){
+      var web3Result = results[0];
       mainBtn.textContent = "Envoyer ma commande";
       mainBtn.disabled = false;
-      if(data.success){
+      if(web3Result.success){
         // reflow pour pouvoir rejouer l'animation à chaque nouvel envoi
         successBox.classList.remove('show');
         void successBox.offsetWidth;
@@ -776,12 +833,6 @@
         errBox.textContent = "L'envoi a échoué. Copie le récapitulatif ci-dessous et envoie-le-moi en secours.";
         errBox.classList.add('show');
       }
-    })
-    .catch(function(){
-      mainBtn.textContent = "Envoyer ma commande";
-      mainBtn.disabled = false;
-      errBox.textContent = "L'envoi a échoué (pas de connexion ?). Copie le récapitulatif ci-dessous et envoie-le-moi en secours.";
-      errBox.classList.add('show');
     });
   });
 
@@ -800,6 +851,7 @@
   $('deliveryDate').addEventListener('change', refreshTicket);
   $('creneauPrecis').addEventListener('input', refreshTicket);
   $('clientName').addEventListener('input', refreshTicket);
+  $('clientEmail').addEventListener('input', refreshTicket);
   $('payment').addEventListener('change', refreshTicket);
 
   refreshTicket();
