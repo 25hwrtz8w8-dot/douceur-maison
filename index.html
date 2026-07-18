@@ -207,18 +207,37 @@
     line-height:1.45;
   }
   .ticket-meta .icon{font-size:16px;flex:none;}
-  .send-hint{
-    text-align:center;
-    font-size:13px;
-    color:var(--ink-soft);
-    margin:14px 0 2px;
-    padding:10px 14px;
-    background:#FBF3E4;
-    border:1px dashed var(--gold);
-    border-radius:6px;
-    line-height:1.5;
+
+  .success-anim{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    margin:18px 0 6px;
+    padding:18px 14px;
+    background:#F3F1E4;
+    border-radius:8px;
   }
-  .send-hint strong{color:var(--wine-dark);}
+  .success-anim.show{display:flex;}
+  .success-anim svg{width:56px;height:56px;}
+  .success-anim .check-circle{
+    fill:none;stroke:var(--olive);stroke-width:3;
+    stroke-dasharray:151;stroke-dashoffset:151;
+  }
+  .success-anim .check-mark{
+    fill:none;stroke:var(--olive);stroke-width:4.5;
+    stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:36;stroke-dashoffset:36;
+  }
+  .success-anim.show .check-circle{ animation:drawCircle 0.5s ease forwards; }
+  .success-anim.show .check-mark{ animation:drawCheck 0.35s ease forwards 0.45s; }
+  @keyframes drawCircle{ to{stroke-dashoffset:0;} }
+  @keyframes drawCheck{ to{stroke-dashoffset:0;} }
+  .success-text{
+    font-family:'Fraunces',serif;font-weight:600;color:var(--wine-dark);
+    font-size:14.5px;text-align:center;line-height:1.4;
+  }
+
   .empty-note{font-size:13px;color:var(--ink-soft);text-align:center;padding:8px 0;}
 
   .submit-btn{
@@ -286,7 +305,7 @@
       </div>
       <div class="body">
         <h3>Beignets</h3>
-        <div class="price">1,00 € <small>l'unité</small> · 8,50 € <small>les 10</small></div>
+        <div class="price">1,50 € <small>l'unité</small> · 12,00 € <small>les 10</small></div>
         <div class="qty-row">
           <span class="qty-note" id="beignetNote">0 beignet</span>
           <div class="qty-ctrl">
@@ -391,13 +410,20 @@
     <div id="ticketMeta" class="ticket-meta"></div>
   </div>
 
-  <div class="send-hint">👉 <strong>Clique sur « Envoyer »</strong> pour finaliser ta commande : ton appli mail (ou SMS) va s'ouvrir avec le message déjà prêt. Il te suffira d'appuyer une dernière fois sur <strong>Envoyer</strong> là-bas pour valider !</div>
-
-  <a class="submit-btn" id="submitBtn" href="#" style="text-align:center;text-decoration:none;pointer-events:none;opacity:0.45;">Envoyer ma commande par e-mail</a>
-  <a class="copy-btn" id="smsBtn" href="#" style="text-align:center;text-decoration:none;display:block;pointer-events:none;opacity:0.45;">Envoyer par SMS à la place</a>
+  <button class="submit-btn" id="submitBtn" disabled>Envoyer ma commande</button>
   <div class="hint" id="submitHint" style="text-align:center;margin-top:8px;"></div>
+
+  <div class="success-anim" id="successAnim">
+    <svg viewBox="0 0 52 52">
+      <circle class="check-circle" cx="26" cy="26" r="23"/>
+      <path class="check-mark" d="M14 27l7 7 16-16"/>
+    </svg>
+    <div class="success-text">Commande envoyée ! Je te recontacte vite pour confirmer.</div>
+  </div>
+
   <button class="copy-btn" id="copyBtn">Copier le récapitulatif</button>
   <div class="status-msg" id="statusMsg"></div>
+  <div class="status-msg" id="sendError" style="color:#C0503E;"></div>
 
   <div class="contact-line">
     📞 <a href="tel:+33787940345">07 87 94 03 45</a>
@@ -414,11 +440,12 @@
   // TODO : remplace ce numéro par ton vrai numéro de téléphone (format international, sans espaces)
   var CONTACT_PHONE = "+33787940345";
   var CONTACT_EMAIL = "loiscazaux@gmail.com";
+  var WEB3FORMS_KEY = "fbaba416-c8e3-42d9-af10-3204b18f52df";
   var HOME_LAT = 45.5509;
   var HOME_LON = 5.6812;
   var PRICE_TIRAMISU_DUO = 4.5;
-  var PRICE_BEIGNET_UNIT = 1;
-  var PRICE_BEIGNET_10 = 8.5;
+  var PRICE_BEIGNET_UNIT = 1.5;
+  var PRICE_BEIGNET_10 = 12;
   var DELIVERY_RATE_PER_KM = 0.4;
   var FREE_DELIVERY_THRESHOLD = 30;
   var MAX_DELIVERY_KM = 30;
@@ -568,11 +595,7 @@
   }
 
   function setLinksEnabled(enabled){
-    [$('submitBtn'), $('smsBtn')].forEach(function(el){
-      el.style.pointerEvents = enabled ? 'auto' : 'none';
-      el.style.opacity = enabled ? '1' : '0.45';
-      if(!enabled) el.href = '#';
-    });
+    $('submitBtn').disabled = !enabled;
   }
 
   function refreshTicket(){
@@ -649,8 +672,6 @@
     var hint = $('submitHint');
     if(allOk){
       setLinksEnabled(true);
-      btn.href = buildMailtoLink();
-      $('smsBtn').href = buildSmsLink();
       hint.textContent = '';
     } else {
       setLinksEnabled(false);
@@ -715,35 +736,54 @@
     return lines.join('\n');
   }
 
-  // iOS attend "&body=", Android/reste du monde attend "?body="
-  function buildSmsLink(){
+  // Envoi automatique de la commande via Web3Forms — arrive directement par email,
+  // le client n'a rien d'autre à ouvrir ni à faire.
+  $('submitBtn').addEventListener('click', function(){
+    var mainBtn = this;
     var msg = buildMessage();
-    var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    var sep = isIOS ? '&' : '?';
-    return 'sms:' + CONTACT_PHONE + sep + 'body=' + encodeURIComponent(msg);
-  }
+    var name = $('clientName').value || '(nom non renseigné)';
+    var phone = $('clientPhone').value || '(téléphone non renseigné)';
+    var errBox = $('sendError');
+    var successBox = $('successAnim');
+    errBox.classList.remove('show');
+    successBox.classList.remove('show');
 
-  // Fonctionne partout (PC et mobile) : ouvre la messagerie par défaut de l'appareil.
-  function buildMailtoLink(){
-    var msg = buildMessage();
-    var subject = "Nouvelle commande - Douceurs Maison";
-    return 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(msg);
-  }
+    mainBtn.disabled = true;
+    mainBtn.textContent = "Envoi en cours...";
 
-  // Les liens naviguent normalement (comportement natif, plus fiable que window.location.href).
-  // On copie aussi le message dans le presse-papiers par sécurité, au cas où la messagerie/l'appli SMS ne s'ouvrirait pas.
-  function attachSendHandler(el, statusText){
-    el.addEventListener('click', function(e){
-      if(el.style.pointerEvents === 'none'){ e.preventDefault(); return; }
-      var msg = buildMessage();
-      if(navigator.clipboard){ navigator.clipboard.writeText(msg).catch(function(){}); }
-      var s = $('statusMsg');
-      s.textContent = statusText;
-      s.classList.add('show');
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: "Nouvelle commande - Douceurs Maison",
+        from_name: name,
+        name: name,
+        phone: phone,
+        message: msg
+      })
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      mainBtn.textContent = "Envoyer ma commande";
+      mainBtn.disabled = false;
+      if(data.success){
+        // reflow pour pouvoir rejouer l'animation à chaque nouvel envoi
+        successBox.classList.remove('show');
+        void successBox.offsetWidth;
+        successBox.classList.add('show');
+      } else {
+        errBox.textContent = "L'envoi a échoué. Copie le récapitulatif ci-dessous et envoie-le-moi en secours.";
+        errBox.classList.add('show');
+      }
+    })
+    .catch(function(){
+      mainBtn.textContent = "Envoyer ma commande";
+      mainBtn.disabled = false;
+      errBox.textContent = "L'envoi a échoué (pas de connexion ?). Copie le récapitulatif ci-dessous et envoie-le-moi en secours.";
+      errBox.classList.add('show');
     });
-  }
-  attachSendHandler($('submitBtn'), "Message aussi copié : si ta messagerie ne s'ouvre pas, colle-le directement dans un e-mail.");
-  attachSendHandler($('smsBtn'), "Message aussi copié : si l'appli SMS ne s'ouvre pas, colle-le directement dans tes messages.");
+  });
 
   $('copyBtn').addEventListener('click', function(){
     var msg = buildMessage();
